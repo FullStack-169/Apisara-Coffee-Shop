@@ -1,0 +1,20 @@
+{
+  "name": "campus-coffee-queue-backend",
+  "version": "1.0.0",
+  "description": "UNI BREW Coffee Backend API & SQLite Database (DTI 201)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/db.js",
+    "test": "node --test test/api.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

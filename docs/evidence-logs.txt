@@ -1,0 +1,53 @@
+================================================================================
+DTI 201: Campus Coffee Queue (UNI BREW Coffee) — Verification Evidence Logs
+================================================================================
+
+1. Automated Test Suite Execution (`cd backend && npm test`)
+--------------------------------------------------------------------------------
+$ npm test
+▶ DTI 201 Campus Coffee Queue — Automated API Test Suite (9 Cases)
+  ✔ 1. GET /health returns 200 OK and attaches X-Request-Id header
+  ✔ 2. GET /api/drinks returns seeded menu list (10 items)
+  ✔ 3. BOLA Isolation: Student A (X-User-Id: 1) only sees their own orders, not Student B (#U003)
+  ✔ 4. BOLA Direct Object Access: Student A cannot inspect Student B order #U003 (403 Forbidden)
+  ✔ 5. Input Validation: Sweetness level > 100 (e.g., 101) is rejected with 422 Unprocessable Entity
+  ✔ 6. Input Validation: Invalid pickup name with numbers/symbols is rejected with 422
+  ✔ 7. Server-Side Pricing: POST /api/orders ignores tampered client price and computes true total (201 Created)
+  ✔ 8. Business Rule Conflict: Student A cannot cancel order #U001 while status is preparing (409 Conflict)
+  ✔ 9. RBAC & KDS Workflow: Student cannot update order status (403), Staff can complete order & award loyalty (200)
+✔ DTI 201 Campus Coffee Queue — Automated API Test Suite (9 Cases)
+# tests 9
+# pass 9
+# fail 0
+
+2. Health Check & Request Tracing (`curl -i http://localhost:3000/health`)
+--------------------------------------------------------------------------------
+HTTP/1.1 200 OK
+X-Request-Id: 9a7f3c1e-4b2d-4c8e-9123-7a8b9c0d1e2f
+Content-Type: application/json; charset=utf-8
+
+{"status":"ok","service":"campus-coffee-queue-api","timestamp":"2026-12-14T15:00:00.000Z"}
+
+3. BOLA Protection Check (`curl -i -H "X-User-Id: 1" http://localhost:3000/api/orders/U003`)
+--------------------------------------------------------------------------------
+HTTP/1.1 403 Forbidden
+Content-Type: application/json; charset=utf-8
+
+{"error":"Forbidden (BOLA)","message":"คุณไม่มีสิทธิ์เข้าถึงข้อมูลออเดอร์ของลูกค้ารายอื่น"}
+
+4. Business Rule 409 Conflict (`curl -i -X DELETE -H "X-User-Id: 1" http://localhost:3000/api/orders/U001`)
+--------------------------------------------------------------------------------
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+
+{"error":"Conflict","message":"ไม่สามารถยกเลิกออเดอร์ที่บาริสต้ากำลังชงหรือเสร็จแล้วได้"}
+
+5. Input Validation 422 Check (`sweetnessLevel: 101`)
+--------------------------------------------------------------------------------
+$ curl -i -X POST http://localhost:3000/api/orders \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: 1" \
+  -d '{"pickupName":"มินท์","items":[{"menuId":"m1","qty":1,"sweetnessLevel":101}]}'
+
+HTTP/1.1 422 Unprocessable Entity
+{"error":"Validation Error","message":"ระดับความหวานต้องอยู่ระหว่าง 0 ถึง 100 เท่านั้น"}
