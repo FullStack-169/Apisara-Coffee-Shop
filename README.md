@@ -1,4 +1,4 @@
-# UNI BREW Coffee — Campus Coffee Queue (DTI 201)
+# Campus Coffee Queue (DTI 201)
 
 ระบบสั่งเครื่องดื่มและจัดการคิวหน้าร้านกาแฟในมหาวิทยาลัย (**UNI BREW Coffee — ใต้ตึกคณะวิศวะฯ**) พัฒนาตามเกณฑ์รายวิชา **DTI 201 (Labs 01–16)** ครบทั้งฝั่งลูกค้า (Customer Ordering, Live Queue Tracking, Order History, Digital Loyalty Card) และฝั่งพนักงานบาริสต้า (Barista KDS 3-Column Board, Real-time Ingredient & Bakery Stock Management, Monthly Sales History)
 
@@ -46,15 +46,19 @@ campus-coffee-queue/
 ## วิธีติดตั้งและรันระบบ (Quick Start)
 
 ### วิธีที่ 1: รันด้วย Docker Compose (คำสั่งเดียวครบทั้งระบบ — Lab 13)
+
 ```bash
 docker compose up --build
 ```
+
 - **Frontend (React + Vite):** http://localhost:5173
 - **Backend API:** http://localhost:3000/health
 - **Persistent Volume:** ข้อมูล SQLite ถูกเก็บถาวรใน `coffee_data`
 
 ### วิธีที่ 2: รันแยก Backend และ Frontend บนเครื่อง (Local Development)
+
 1. **เปิด Terminal ที่ 1 (Backend):**
+
 ```bash
 cd backend
 npm install
@@ -63,6 +67,7 @@ npm start     # เปิดเซิร์ฟเวอร์ที่ http://lo
 ```
 
 2. **เปิด Terminal ที่ 2 (Frontend):**
+
 ```bash
 cd frontend
 npm install
@@ -73,11 +78,11 @@ npm run dev   # เปิดหน้าเว็บที่ http://localhost:5
 
 ## ตารางเชื่อมข้อกล่าวอ้างกับหลักฐาน (Claim-to-Evidence Matrix — Labs 15–16)
 
-| ข้อกล่าวอ้างของระบบ (Claim) | ไฟล์โค้ดที่รับผิดชอบ | คำสั่งตรวจสอบซ้ำ (Verification Command) | ผลลัพธ์ที่คาดหวัง |
-| :--- | :--- | :--- | :--- |
-| **1. ป้องกันช่องโหว่ BOLA** ลูกค้าดูหรือยกเลิกคิวของคนอื่นไม่ได้ | `backend/src/middleware.js`<br>`backend/src/app.js` | `curl -i -H "X-User-Id: 1" http://localhost:3000/api/orders/U003` | `HTTP/1.1 403 Forbidden` |
-| **2. ป้องกันการยกเลิกคิวที่กำลังชง** ตามกฎทางธุรกิจ | `backend/src/app.js` | `curl -i -X DELETE -H "X-User-Id: 1" http://localhost:3000/api/orders/U001` | `HTTP/1.1 409 Conflict` |
-| **3. ตรวจสอบความถูกต้องของข้อมูลนำเข้า** (ความหวาน 0–100 และชื่อผู้รับ) | `backend/src/app.js`<br>`backend/db/schema.sql` | `cd backend && npm test` (Test Cases 5 & 6) | `HTTP/1.1 422 Unprocessable Entity` |
-| **4. คำนวณราคาฝั่งเซิร์ฟเวอร์** ป้องกันการแก้ราคาจากหน้าเว็บ | `backend/src/app.js` | `cd backend && npm test` (Test Case 7) | คืนค่า `201 Created` พร้อมยอดเงินที่คำนวณใหม่ถูกต้อง |
-| **5. สิทธิ์เฉพาะบาริสต้า (RBAC)** ในการอัปเดตสถานะคิวและสต็อก | `backend/src/middleware.js` | `cd backend && npm test` (Test Case 9) | ลูกค้าได้ `403`, บาริสต้าได้ `200 OK` |
-| **6. ความคงอยู่ของข้อมูลใน Docker Volume** แม้รีสตาร์ต Container | `compose.yaml` | `docker compose down && docker compose up -d` | ออเดอร์และสต็อกที่แก้ไขยังคงอยู่ครบถ้วน |
+| ข้อกล่าวอ้างของระบบ (Claim)                                                                                       | ไฟล์โค้ดที่รับผิดชอบ        | คำสั่งตรวจสอบซ้ำ (Verification Command)                       | ผลลัพธ์ที่คาดหวัง                                                          |
+| :----------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------- | :---------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
+| **1. ป้องกันช่องโหว่ BOLA** ลูกค้าดูหรือยกเลิกคิวของคนอื่นไม่ได้            | `backend/src/middleware.jsbackend/src/app.js` | `curl -i -H "X-User-Id: 1" http://localhost:3000/api/orders/U003`           | `HTTP/1.1 403 Forbidden`                                                                  |
+| **2. ป้องกันการยกเลิกคิวที่กำลังชง** ตามกฎทางธุรกิจ                                 | `backend/src/app.js`                          | `curl -i -X DELETE -H "X-User-Id: 1" http://localhost:3000/api/orders/U001` | `HTTP/1.1 409 Conflict`                                                                   |
+| **3. ตรวจสอบความถูกต้องของข้อมูลนำเข้า** (ความหวาน 0–100 และชื่อผู้รับ) | `backend/src/app.jsbackend/db/schema.sql`     | `cd backend && npm test` (Test Cases 5 & 6)                                 | `HTTP/1.1 422 Unprocessable Entity`                                                       |
+| **4. คำนวณราคาฝั่งเซิร์ฟเวอร์** ป้องกันการแก้ราคาจากหน้าเว็บ               | `backend/src/app.js`                          | `cd backend && npm test` (Test Case 7)                                      | คืนค่า `201 Created` พร้อมยอดเงินที่คำนวณใหม่ถูกต้อง |
+| **5. สิทธิ์เฉพาะบาริสต้า (RBAC)** ในการอัปเดตสถานะคิวและสต็อก                    | `backend/src/middleware.js`                   | `cd backend && npm test` (Test Case 9)                                      | ลูกค้าได้ `403`, บาริสต้าได้ `200 OK`                               |
+| **6. ความคงอยู่ของข้อมูลใน Docker Volume** แม้รีสตาร์ต Container                               | `compose.yaml`                                | `docker compose down && docker compose up -d`                               | ออเดอร์และสต็อกที่แก้ไขยังคงอยู่ครบถ้วน              |
