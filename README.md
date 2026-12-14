@@ -1,6 +1,6 @@
 # Campus Coffee Queue (DTI 201)
 
-ระบบสั่งเครื่องดื่มและจัดการคิวหน้าร้านกาแฟในมหาวิทยาลัย (**UNI BREW Coffee — ใต้ตึกคณะวิศวะฯ**) พัฒนาตามเกณฑ์รายวิชา **DTI 201 (Labs 01–16)** ครบทั้งฝั่งลูกค้า (Customer Ordering, Live Queue Tracking, Order History, Digital Loyalty Card) และฝั่งพนักงานบาริสต้า (Barista KDS 3-Column Board, Real-time Ingredient & Bakery Stock Management, Monthly Sales History)
+ระบบสั่งเครื่องดื่มและจัดการคิวหน้าร้านกาแฟในมหาวิทยาลัย (Black Caffee-ใต้อาคารบุญชูปณิธาน) พัฒนาตามเกณฑ์รายวิชา **DTI 201 (Labs 01–16)** ครบทั้งฝั่งลูกค้า (Customer Ordering, Live Queue Tracking, Order History, Digital Loyalty Card) และฝั่งพนักงานบาริสต้า (Barista KDS 3-Column Board, Real-time Ingredient & Bakery Stock Management, Monthly Sales History)
 
 ---
 

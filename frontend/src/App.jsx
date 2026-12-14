@@ -984,7 +984,7 @@ export default function App() {
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <h1 className="font-bold text-base sm:text-lg text-coffee-950 tracking-tight">
-                      UNI BREW Coffee
+                      Black Caffee
                     </h1>
                     {shopOpen ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-matcha-50 text-matcha-700 border border-matcha-200">
@@ -1001,7 +1001,7 @@ export default function App() {
                   <div className="flex items-center gap-3 text-xs text-coffee-600 mt-1">
                     <span className="flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5 text-matcha-600" />
-                      ใต้ตึกคณะวิศวะฯ
+                      ใต้อาคารบุญชูปณิธาน
                     </span>
                     <span className="text-coffee-300">•</span>
                     <span className="flex items-center gap-1 font-medium text-coffee-800 bg-coffee-100/80 px-2 py-0.5 rounded-md">
