@@ -73,7 +73,7 @@ describe('DTI 201 Campus Coffee Queue — Automated API Test Suite (9 Cases)', (
       },
       body: JSON.stringify({
         pickupName: 'มินท์',
-        pickupTime: 'รับทันที (ASAP)',
+        pickupTime: 'รับทันที',
         items: [
           {
             menuId: 'm1',
@@ -113,7 +113,7 @@ describe('DTI 201 Campus Coffee Queue — Automated API Test Suite (9 Cases)', (
       },
       body: JSON.stringify({
         pickupName: 'มินท์',
-        pickupTime: 'รับทันที (ASAP)',
+        pickupTime: 'รับทันที',
         items: [
           {
             menuId: 'm1', // Base 55

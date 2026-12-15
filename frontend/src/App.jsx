@@ -72,7 +72,7 @@ const INITIAL_ORDERS = [
     userId: 1,
     pickupName: 'มินท์',
     customerName: 'มินท์ (นักศึกษา A)',
-    pickupTime: 'รับทันที (ASAP)',
+    pickupTime: 'รับทันที',
     createdAt: '14 ธ.ค. 2569 • 11:40',
     orderMonth: '2026-12',
     totalPaid: 70,
@@ -124,7 +124,7 @@ const INITIAL_ORDERS = [
     userId: 2,
     pickupName: 'พลอย',
     customerName: 'พลอย (นักศึกษา B)',
-    pickupTime: 'รับทันที (ASAP)',
+    pickupTime: 'รับทันที',
     createdAt: '14 ธ.ค. 2569 • 11:38',
     orderMonth: '2026-12',
     totalPaid: 90,
@@ -150,7 +150,7 @@ const INITIAL_ORDERS = [
     userId: 1,
     pickupName: 'มินท์',
     customerName: 'มินท์ (นักศึกษา A)',
-    pickupTime: 'รับทันที (ASAP)',
+    pickupTime: 'รับทันที',
     createdAt: '13 ธ.ค. 2569 • 09:15',
     orderMonth: '2026-12',
     totalPaid: 65,
@@ -204,7 +204,7 @@ const INITIAL_ORDERS = [
     userId: 1,
     pickupName: 'มินท์',
     customerName: 'มินท์ (นักศึกษา A)',
-    pickupTime: 'รับทันที (ASAP)',
+    pickupTime: 'รับทันที',
     createdAt: '18 ต.ค. 2569 • 10:05',
     orderMonth: '2026-10',
     totalPaid: 55,
@@ -280,7 +280,7 @@ export default function App() {
   // Cart & Checkout State
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [pickupTime, setPickupTime] = useState('รับทันที (ASAP)');
+  const [pickupTime, setPickupTime] = useState('รับทันที');
   const [pickupNameInput, setPickupNameInput] = useState('');
   const [pickupNameError, setPickupNameError] = useState('');
 
@@ -2466,7 +2466,7 @@ export default function App() {
                         onChange={(e) => setPickupTime(e.target.value)}
                         className="w-full px-3.5 py-2.5 bg-coffee-50 border border-coffee-200 rounded-xl text-xs font-semibold text-coffee-900 focus:outline-none"
                       >
-                        <option value="รับทันที (ASAP)">⚡ รับทันทีที่ทำเสร็จ (ASAP)</option>
+                        <option value="รับทันที">⚡ รับทันทีที่ทำเสร็จ</option>
                         <option value="นัดรับ 10:00 น.">🕙 นัดรับเวลา 10:00 น. (พักเบรกเช้า)</option>
                         <option value="นัดรับ 12:00 น.">🕛 นัดรับเวลา 12:00 น. (พักเที่ยง)</option>
                         <option value="นัดรับ 12:30 น.">🕧 นัดรับเวลา 12:30 น.</option>

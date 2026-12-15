@@ -41,20 +41,20 @@ INSERT INTO drinks (id, name, category, price, emoji, description, popular, ingr
 
 -- 5. Initial Sample Orders (#U001 - #U006)
 INSERT INTO orders (id, user_id, pickup_name, customer_name, pickup_time, created_at, order_month, total_paid, status, sweetness_level, loyalty_awarded, items_json) VALUES
-('U001', 1, 'มินท์', 'มินท์ (นักศึกษา A)', 'รับทันที (ASAP)', '14 ธ.ค. 2569 • 11:40', '2026-12', 70, 'preparing', 0, 0,
+('U001', 1, 'มินท์', 'มินท์ (นักศึกษา A)', 'รับทันที', '14 ธ.ค. 2569 • 11:40', '2026-12', 70, 'preparing', 0, 0,
  '[{"menuId":"m1","category":"กาแฟ","name":"อเมริกาโน่ (Americano)","emoji":"☕","qty":1,"unitPrice":70,"type":"เย็น","bean":"คั่วเข้ม (Dark Roast)","sweet":"หวาน 0% (ไม่หวาน)","toppings":["เพิ่มช็อตกาแฟ (+1 Shot)"],"note":"ไม่รับหลอด"}]'),
 
 ('U002', 1, 'มินท์', 'มินท์ (นักศึกษา A)', 'นัดรับ 12:00 น.', '14 ธ.ค. 2569 • 11:44', '2026-12', 65, 'new', 100, 0,
  '[{"menuId":"m9","category":"เบเกอรี่","name":"ครัวซองต์เนยสดฝรั่งเศส","emoji":"🥐","qty":1,"unitPrice":65,"type":"","bean":"","sweet":"","toppings":[],"note":"อุ่นร้อนให้ด้วยครับ"}]'),
 
-('U003', 2, 'พลอย', 'พลอย (นักศึกษา B)', 'รับทันที (ASAP)', '14 ธ.ค. 2569 • 11:38', '2026-12', 90, 'ready', 25, 0,
+('U003', 2, 'พลอย', 'พลอย (นักศึกษา B)', 'รับทันที', '14 ธ.ค. 2569 • 11:38', '2026-12', 90, 'ready', 25, 0,
  '[{"menuId":"m5","category":"ชาและมัทฉะ","name":"อุจิมัทฉะลาเต้ (Uji Matcha)","emoji":"🍵","qty":1,"unitPrice":90,"type":"เย็น","bean":"","sweet":"หวาน 25% (หวานน้อยมาก)","toppings":["เปลี่ยนเป็นนมโอ๊ต (Oat Milk)"],"note":""}]'),
 
-('U004', 1, 'มินท์', 'มินท์ (นักศึกษา A)', 'รับทันที (ASAP)', '13 ธ.ค. 2569 • 09:15', '2026-12', 65, 'completed', 100, 1,
+('U004', 1, 'มินท์', 'มินท์ (นักศึกษา A)', 'รับทันที', '13 ธ.ค. 2569 • 09:15', '2026-12', 65, 'completed', 100, 1,
  '[{"menuId":"m2","category":"กาแฟ","name":"ลาเต้เย็น (Iced Cafe Latte)","emoji":"🥛","qty":1,"unitPrice":65,"type":"เย็น","bean":"คั่วกลาง (House Blend)","sweet":"หวาน 100% (ปกติ)","toppings":[],"note":""}]'),
 
 ('U005', 2, 'พลอย', 'พลอย (นักศึกษา B)', 'นัดรับ 14:30 น.', '22 พ.ย. 2569 • 14:10', '2026-11', 65, 'completed', 100, 1,
  '[{"menuId":"m7","category":"นมและโซดา","name":"ยูซุเลมอนโซดา (Yuzu Soda)","emoji":"🍋","qty":1,"unitPrice":65,"type":"เย็น","bean":"","sweet":"หวาน 100% (ปกติ)","toppings":[],"note":""}]'),
 
-('U006', 1, 'มินท์', 'มินท์ (นักศึกษา A)', 'รับทันที (ASAP)', '18 ต.ค. 2569 • 10:05', '2026-10', 55, 'completed', 50, 1,
+('U006', 1, 'มินท์', 'มินท์ (นักศึกษา A)', 'รับทันที', '18 ต.ค. 2569 • 10:05', '2026-10', 55, 'completed', 50, 1,
  '[{"menuId":"m6","category":"ชาและมัทฉะ","name":"ชาไทยเย็น (Thai Milk Tea)","emoji":"🧡","qty":1,"unitPrice":55,"type":"เย็น","bean":"","sweet":"หวาน 50% (หวานกำลังดี)","toppings":[],"note":""}]');

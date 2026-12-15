@@ -395,7 +395,7 @@ export function createApp(db) {
     const createdAt = `${now.getDate()} ${thaiMonthsShort[now.getMonth()]} ${now.getFullYear() + 543} • ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const orderMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     const customerName = `${cleanPickupName} (${req.user.name})`;
-    const cleanPickupTime = typeof pickupTime === 'string' && pickupTime.trim() ? pickupTime.trim() : 'รับทันที (ASAP)';
+    const cleanPickupTime = typeof pickupTime === 'string' && pickupTime.trim() ? pickupTime.trim() : 'รับทันที';
 
     db.prepare(`
       INSERT INTO orders (id, user_id, pickup_name, customer_name, pickup_time, created_at, order_month, total_paid, status, sweetness_level, loyalty_awarded, items_json)
