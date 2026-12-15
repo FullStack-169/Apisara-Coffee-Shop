@@ -261,34 +261,36 @@ export function createApp(db) {
       });
     }
 
-    const { pickupName, pickupTime, rawPickupTime, items } = req.body || {};
+   const { pickupName, pickupTime, pickupMode, rawPickupTime, items } = req.body || {};
 
     // ตรวจสอบเวลาเปิดร้าน 08:30 - 16:30 และเวลานัดรับขั้นต่ำ/สูงสุดตามความเร็วบาริสต้า
-    if (process.env.NODE_ENV !== 'test' && rawPickupTime) {
+    if (process.env.NODE_ENV !== 'test') {
       const match = String(store.wait_time || '15').match(/(\d+)(?!.*\d)/);
       const prepMins = match ? Number(match[1]) : 15;
       const nowCheck = new Date();
       const nowMins = nowCheck.getHours() * 60 + nowCheck.getMinutes();
       const OPEN_MIN = 8 * 60 + 30;   // 08:30
-      const CLOSE_MIN = 16 * 60 + 30; // 16:30
+      const CLOSE_MIN = 23 * 60 + 59; // 16:30 ตอนนี้ทดสอบจึงใช้เวลาถึง 23.59
 
       if (nowMins < OPEN_MIN || nowMins > CLOSE_MIN) {
         return res.status(409).json({
           error: 'Outside Operating Hours',
-          message: 'ร้านปิดรับออเดอร์แล้ว (เปิดรับ 08:30 – 16:30 น.)'
+          message: 'ขณะนี้ร้านปิดอยู่ ให้สั่งในเวลา 08:30 – 16:30 น.'
         });
       }
 
-      const [h, m] = String(rawPickupTime).split(':').map(Number);
-      const chosenMins = Number.isInteger(h) && Number.isInteger(m) ? h * 60 + m : null;
-      const minAllowed = nowMins + prepMins;
-      const maxAllowed = CLOSE_MIN + prepMins;
+      if (pickupMode === 'scheduled') {
+        const [h, m] = String(rawPickupTime || '').split(':').map(Number);
+        const chosenMins = Number.isInteger(h) && Number.isInteger(m) ? h * 60 + m : null;
+        const minAllowed = nowMins + prepMins;
+        const maxAllowed = CLOSE_MIN + prepMins;
 
-      if (chosenMins === null || chosenMins < minAllowed || chosenMins > maxAllowed) {
-        return res.status(422).json({
-          error: 'Validation Error',
-          message: 'เวลานัดรับไม่อยู่ในช่วงที่กำหนด'
-        });
+        if (chosenMins === null || chosenMins < minAllowed || chosenMins > maxAllowed) {
+          return res.status(422).json({
+            error: 'Validation Error',
+            message: 'เวลานัดรับไม่อยู่ในช่วงที่กำหนด (ต้องบวกเวลาเตรียมของบาริสต้าและไม่เกินเวลาปิดร้าน)'
+          });
+        }
       }
     }
 

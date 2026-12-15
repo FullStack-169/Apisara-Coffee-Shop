@@ -281,7 +281,7 @@ export default function App() {
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [pickupTime, setPickupTime] = useState('');
-
+  const [pickupMode, setPickupMode] = useState('asap'); // 'asap' | 'scheduled'
   // คำนวณเวลานัดรับตามเวลาเปิดร้าน 08:30 - 16:30 + ระยะเวลาความเร็วที่บาริสต้าตั้งไว้
   const prepMinutes = useMemo(() => {
     const match = String(waitTime).match(/(\d+)(?!.*\d)/);
@@ -291,7 +291,7 @@ export default function App() {
   const now = new Date();
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const openMinutes = 8 * 60 + 30;   // 08:30 (510 นาที)
-  const closeMinutes = 16 * 60 + 30; // 16:30 (990 นาที)
+  const closeMinutes = 23 * 60 + 59; // 16:30 ตอนนี้ทดสอบจึงใช้เวลาถึง 23.59
 
   const formatHHMM = (mins) => {
     const h = String(Math.floor(mins / 60)).padStart(2, '0');
@@ -309,7 +309,12 @@ export default function App() {
     pickupTime && pickupTime >= minPickupStr && pickupTime <= maxPickupStr
       ? pickupTime
       : minPickupStr;
-      
+
+  const formattedOrderPickupTime =
+    pickupMode === 'asap'
+      ? `รับทันทีที่ทำเสร็จ (~${minPickupStr} น.)`
+      : `นัดรับ ${activePickupTime} น.`;
+
   const [pickupNameInput, setPickupNameInput] = useState('');
   const [pickupNameError, setPickupNameError] = useState('');
 
@@ -574,12 +579,14 @@ export default function App() {
 
     if (backendConnected) {
       try {
-        const res = await coffeeApi.createOrder(currentUser.id, {
+       const res = await coffeeApi.createOrder(currentUser.id, {
           pickupName: cleanPickupName,
-          pickupTime: `นัดรับ ${activePickupTime} น.`,
-          rawPickupTime: activePickupTime,
+          pickupTime: formattedOrderPickupTime,
+          pickupMode,
+          rawPickupTime: pickupMode === 'scheduled' ? activePickupTime : null,
           items: cart
         });
+      
         await syncFromBackend(currentUser.id);
         setCart([]);
         setIsCartOpen(false);
@@ -610,7 +617,7 @@ export default function App() {
       userId: currentUser.id,
       pickupName: cleanPickupName,
       customerName: `${cleanPickupName} (${currentUser.name})`,
-      pickupTime,
+      pickupTime: formattedOrderPickupTime,
       createdAt: timeStr,
       orderMonth: orderMonthKey,
       totalPaid: cartSubtotal,
@@ -2483,34 +2490,88 @@ export default function App() {
                   {/* Checkout Form Section */}
                   <div className="space-y-4 pt-2 border-t border-coffee-100">
                     {/* Pick-up Time Selection */}
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label
-                          htmlFor="pickup-time-select"
-                          className="text-xs font-bold text-coffee-900"
-                        >
-                          เวลารับเครื่องดื่มที่ร้าน (เลื่อนเลือกนาทีได้)
-                        </label>
-                        <span className="text-[11px] font-medium text-coffee-600">
-                          เลือกได้ {minPickupStr} – {maxPickupStr} น.
-                        </span>
-                      </div>
-                      <input
-                        id="pickup-time-select"
-                        type="time"
-                        min={minPickupStr}
-                        max={maxPickupStr}
-                        step="60"
-                        value={activePickupTime}
-                        onChange={(e) => setPickupTime(e.target.value)}
-                        disabled={!isWithinOrderWindow}
-                        className="w-full px-3.5 py-2.5 bg-coffee-50 border border-coffee-200 rounded-xl text-xs font-semibold text-coffee-900 focus:outline-none disabled:opacity-50"
-                        required
-                      />
+                    <div className="space-y-2.5">
+                      <label className="text-xs font-bold text-coffee-900 block">
+                        เวลารับเครื่องดื่มที่ร้าน
+                      </label>
+
+                      {/* แจ้งเตือนชัดเจนเมื่ออยู่นอกเวลา 08:30 - 16:30 */}
                       {!isWithinOrderWindow && (
-                        <p className="text-[11px] font-semibold text-rose-600 mt-1">
-                          ขณะนี้อยู่นอกเวลาเปิดรับออเดอร์ (เปิดรับ 08:30 – 16:30 น.)
-                        </p>
+                        <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                          ⏰ ขณะนี้ร้านปิดอยู่ ให้สั่งในเวลา 08:30 – 16:30 น.
+                        </div>
+                      )}
+
+                      {/* ตัวเลือก 2 แบบ: รับทันทีที่ทำเสร็จ vs เลือกเวลานัดรับ */}
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          disabled={!isWithinOrderWindow}
+                          onClick={() => setPickupMode('asap')}
+                          className={`px-3 py-2.5 rounded-xl border text-xs font-bold text-left transition-all disabled:opacity-50 ${
+                            pickupMode === 'asap'
+                              ? 'bg-coffee-900 text-white border-coffee-900'
+                              : 'bg-coffee-50 text-coffee-800 border-coffee-200 hover:bg-coffee-100'
+                          }`}
+                        >
+                          <div>⚡ รับทันทีที่ทำเสร็จ</div>
+                          <div
+                            className={`text-[10px] font-normal mt-0.5 ${
+                              pickupMode === 'asap' ? 'text-coffee-200' : 'text-coffee-500'
+                            }`}
+                          >
+                            เสร็จประมาณ {minPickupStr} น.
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={!isWithinOrderWindow}
+                          onClick={() => setPickupMode('scheduled')}
+                          className={`px-3 py-2.5 rounded-xl border text-xs font-bold text-left transition-all disabled:opacity-50 ${
+                            pickupMode === 'scheduled'
+                              ? 'bg-coffee-900 text-white border-coffee-900'
+                              : 'bg-coffee-50 text-coffee-800 border-coffee-200 hover:bg-coffee-100'
+                          }`}
+                        >
+                          <div>🕒 เลือกเวลานัดรับ</div>
+                          <div
+                            className={`text-[10px] font-normal mt-0.5 ${
+                              pickupMode === 'scheduled' ? 'text-coffee-200' : 'text-coffee-500'
+                            }`}
+                          >
+                            ระบุเวลาเองได้
+                          </div>
+                        </button>
+                      </div>
+
+                      {/* โชว์ช่องเลือกเวลาเฉพาะเมื่อกดเลือก "เลือกเวลานัดรับ" */}
+                      {pickupMode === 'scheduled' && (
+                        <div className="p-3 rounded-xl bg-coffee-50 border border-coffee-200 space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <label
+                              htmlFor="pickup-time-select"
+                              className="text-[11px] font-bold text-coffee-900"
+                            >
+                              เลือกเวลานัดรับ (เลื่อนเลือกนาทีได้)
+                            </label>
+                            <span className="text-[11px] font-medium text-coffee-600">
+                              เลือกได้ {minPickupStr} – {maxPickupStr} น.
+                            </span>
+                          </div>
+                          <input
+                            id="pickup-time-select"
+                            type="time"
+                            min={minPickupStr}
+                            max={maxPickupStr}
+                            step="60"
+                            value={activePickupTime}
+                            onChange={(e) => setPickupTime(e.target.value)}
+                            disabled={!isWithinOrderWindow}
+                            className="w-full px-3 py-2 bg-white border border-coffee-200 rounded-lg text-xs font-semibold text-coffee-900 focus:outline-none disabled:opacity-50"
+                            required
+                          />
+                        </div>
                       )}
                     </div>
 
@@ -2606,13 +2667,18 @@ export default function App() {
             {/* Footer CTA */}
             {cart.length > 0 && (
               <div className="p-4 border-t border-coffee-100 bg-white">
-                <button
+               <button
                   type="button"
+                  disabled={!isWithinOrderWindow}
                   onClick={submitCustomerOrder}
-                  className="w-full bg-matcha-600 hover:bg-matcha-700 text-white font-bold py-3.5 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.99]"
+                  className="w-full bg-matcha-600 hover:bg-matcha-700 disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-bold py-3.5 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.99]"
                 >
                   <CheckCircle className="w-5 h-5" />
-                  <span>จำลองการโอนเงินสำเร็จ & ส่งออเดอร์</span>
+                  <span>
+                    {isWithinOrderWindow
+                      ? 'จำลองการโอนเงินสำเร็จ & ส่งออเดอร์'
+                      : 'ร้านปิดอยู่ (เปิดรับออเดอร์ 08:30 – 16:30 น.)'}
+                  </span>
                 </button>
               </div>
             )}
