@@ -280,7 +280,36 @@ export default function App() {
   // Cart & Checkout State
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [pickupTime, setPickupTime] = useState('รับทันที');
+  const [pickupTime, setPickupTime] = useState('');
+
+  // คำนวณเวลานัดรับตามเวลาเปิดร้าน 08:30 - 16:30 + ระยะเวลาความเร็วที่บาริสต้าตั้งไว้
+  const prepMinutes = useMemo(() => {
+    const match = String(waitTime).match(/(\d+)(?!.*\d)/);
+    return match ? Number(match[1]) : 15; // ดึงเลขนาทีสูงสุดจาก waitTime เช่น '10-15 นาที' -> 15
+  }, [waitTime]);
+
+  const now = new Date();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const openMinutes = 8 * 60 + 30;   // 08:30 (510 นาที)
+  const closeMinutes = 16 * 60 + 30; // 16:30 (990 นาที)
+
+  const formatHHMM = (mins) => {
+    const h = String(Math.floor(mins / 60)).padStart(2, '0');
+    const m = String(mins % 60).padStart(2, '0');
+    return `${h}:${m}`;
+  };
+
+  const isWithinOrderWindow = nowMinutes >= openMinutes && nowMinutes <= closeMinutes;
+  const minPickupMins = Math.max(nowMinutes, openMinutes) + prepMinutes;
+  const maxPickupMins = closeMinutes + prepMinutes;
+
+  const minPickupStr = formatHHMM(minPickupMins);
+  const maxPickupStr = formatHHMM(maxPickupMins);
+  const activePickupTime =
+    pickupTime && pickupTime >= minPickupStr && pickupTime <= maxPickupStr
+      ? pickupTime
+      : minPickupStr;
+      
   const [pickupNameInput, setPickupNameInput] = useState('');
   const [pickupNameError, setPickupNameError] = useState('');
 
@@ -547,7 +576,8 @@ export default function App() {
       try {
         const res = await coffeeApi.createOrder(currentUser.id, {
           pickupName: cleanPickupName,
-          pickupTime,
+          pickupTime: `นัดรับ ${activePickupTime} น.`,
+          rawPickupTime: activePickupTime,
           items: cart
         });
         await syncFromBackend(currentUser.id);
@@ -2454,24 +2484,34 @@ export default function App() {
                   <div className="space-y-4 pt-2 border-t border-coffee-100">
                     {/* Pick-up Time Selection */}
                     <div>
-                      <label
-                        htmlFor="pickup-time-select"
-                        className="text-xs font-bold text-coffee-900 block mb-1.5"
-                      >
-                        เวลารับเครื่องดื่มที่ร้าน
-                      </label>
-                      <select
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label
+                          htmlFor="pickup-time-select"
+                          className="text-xs font-bold text-coffee-900"
+                        >
+                          เวลารับเครื่องดื่มที่ร้าน (เลื่อนเลือกนาทีได้)
+                        </label>
+                        <span className="text-[11px] font-medium text-coffee-600">
+                          เลือกได้ {minPickupStr} – {maxPickupStr} น.
+                        </span>
+                      </div>
+                      <input
                         id="pickup-time-select"
-                        value={pickupTime}
+                        type="time"
+                        min={minPickupStr}
+                        max={maxPickupStr}
+                        step="60"
+                        value={activePickupTime}
                         onChange={(e) => setPickupTime(e.target.value)}
-                        className="w-full px-3.5 py-2.5 bg-coffee-50 border border-coffee-200 rounded-xl text-xs font-semibold text-coffee-900 focus:outline-none"
-                      >
-                        <option value="รับทันที">⚡ รับทันทีที่ทำเสร็จ</option>
-                        <option value="นัดรับ 10:00 น.">🕙 นัดรับเวลา 10:00 น. (พักเบรกเช้า)</option>
-                        <option value="นัดรับ 12:00 น.">🕛 นัดรับเวลา 12:00 น. (พักเที่ยง)</option>
-                        <option value="นัดรับ 12:30 น.">🕧 นัดรับเวลา 12:30 น.</option>
-                        <option value="นัดรับ 14:30 น.">🕝 นัดรับเวลา 14:30 น.</option>
-                      </select>
+                        disabled={!isWithinOrderWindow}
+                        className="w-full px-3.5 py-2.5 bg-coffee-50 border border-coffee-200 rounded-xl text-xs font-semibold text-coffee-900 focus:outline-none disabled:opacity-50"
+                        required
+                      />
+                      {!isWithinOrderWindow && (
+                        <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                          ขณะนี้อยู่นอกเวลาเปิดรับออเดอร์ (เปิดรับ 08:30 – 16:30 น.)
+                        </p>
+                      )}
                     </div>
 
                     {/* Customer Nickname (Required & Validated) */}

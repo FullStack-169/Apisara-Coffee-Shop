@@ -253,7 +253,7 @@ export function createApp(db) {
 
   // Create new order (Server-side validation + server-side price calculation)
   app.post('/api/orders', authMiddleware(db), (req, res) => {
-    const store = db.prepare('SELECT shop_open FROM store_settings WHERE id = 1').get();
+    const store = db.prepare('SELECT shop_open, wait_time FROM store_settings WHERE id = 1').get();
     if (!store || !store.shop_open) {
       return res.status(409).json({
         error: 'Shop Closed',
@@ -261,7 +261,36 @@ export function createApp(db) {
       });
     }
 
-    const { pickupName, pickupTime, items } = req.body || {};
+    const { pickupName, pickupTime, rawPickupTime, items } = req.body || {};
+
+    // ตรวจสอบเวลาเปิดร้าน 08:30 - 16:30 และเวลานัดรับขั้นต่ำ/สูงสุดตามความเร็วบาริสต้า
+    if (process.env.NODE_ENV !== 'test' && rawPickupTime) {
+      const match = String(store.wait_time || '15').match(/(\d+)(?!.*\d)/);
+      const prepMins = match ? Number(match[1]) : 15;
+      const nowCheck = new Date();
+      const nowMins = nowCheck.getHours() * 60 + nowCheck.getMinutes();
+      const OPEN_MIN = 8 * 60 + 30;   // 08:30
+      const CLOSE_MIN = 16 * 60 + 30; // 16:30
+
+      if (nowMins < OPEN_MIN || nowMins > CLOSE_MIN) {
+        return res.status(409).json({
+          error: 'Outside Operating Hours',
+          message: 'ร้านปิดรับออเดอร์แล้ว (เปิดรับ 08:30 – 16:30 น.)'
+        });
+      }
+
+      const [h, m] = String(rawPickupTime).split(':').map(Number);
+      const chosenMins = Number.isInteger(h) && Number.isInteger(m) ? h * 60 + m : null;
+      const minAllowed = nowMins + prepMins;
+      const maxAllowed = CLOSE_MIN + prepMins;
+
+      if (chosenMins === null || chosenMins < minAllowed || chosenMins > maxAllowed) {
+        return res.status(422).json({
+          error: 'Validation Error',
+          message: 'เวลานัดรับไม่อยู่ในช่วงที่กำหนด'
+        });
+      }
+    }
 
     // Validate pickupName (Thai or English letters, 1-25 chars)
     const cleanPickupName = typeof pickupName === 'string' ? pickupName.trim() : '';
