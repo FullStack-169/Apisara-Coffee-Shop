@@ -294,7 +294,7 @@ export default function App() {
   const now = new Date();
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const openMinutes = 8 * 60 + 30;   // 08:30 (510 นาที)
-  const closeMinutes = 23 * 60 + 59; // 16:30 ตอนนี้ทดสอบจึงใช้เวลาถึง 23.59
+  const closeMinutes = 16 * 60 + 30; // 16:30 
 
   const formatHHMM = (mins) => {
     const h = String(Math.floor(mins / 60)).padStart(2, '0');

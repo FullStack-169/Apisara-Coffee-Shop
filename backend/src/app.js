@@ -270,7 +270,7 @@ export function createApp(db) {
       const nowCheck = new Date();
       const nowMins = nowCheck.getHours() * 60 + nowCheck.getMinutes();
       const OPEN_MIN = 8 * 60 + 30;   // 08:30
-      const CLOSE_MIN = 23 * 60 + 59; // 16:30 ตอนนี้ทดสอบจึงใช้เวลาถึง 23.59
+      const CLOSE_MIN = 16 * 60 + 30; // 16:30 
 
       if (nowMins < OPEN_MIN || nowMins > CLOSE_MIN) {
         return res.status(409).json({
