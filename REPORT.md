@@ -1,6 +1,14 @@
 # รายงานสรุปการออกแบบสถาปัตยกรรมและความปลอดภัย (Architecture & Threat Model)
 
-**รายวิชา:** DTI 201 | **โปรเจกต์:** UNI BREW Coffee — Campus Coffee Queue
+**รายวิชา:** DTI 201 | **โปรเจกต์:** Black Caffee — Campus Coffee Queue
+
+**จัดทำโดย:** นส.อภิสรา บุญรักษาสัตย์ **เลขทะเบียนนักศึกษา:** 6809610196
+
+**วัตถุประสงค์ของโครงงาน (Objectives)**
+
+1. **เพื่อออกแบบและพัฒนาเว็บแอปพลิเคชันจัดการร้านกาแฟแบบครบวงจร (Full-Stack Web Application):** สร้างระบบที่เชื่อมโยงการทำงานระหว่างส่วนติดต่อผู้ใช้งาน (Frontend) ด้วย React และระบบประมวลผลหลังบ้าน (Backend API) ด้วย Node.js และ Express ได้อย่างสมบูรณ์
+2. **เพื่อพัฒนาระบบจัดเก็บและจัดการข้อมูลที่มีประสิทธิภาพ:** ออกแบบโครงสร้างฐานข้อมูลเชิงสัมพันธ์ด้วย SQLite สำหรับจัดเก็บข้อมูลเมนูเครื่องดื่ม รายการสั่งซื้อ และการจัดการข้อมูลภายในร้านได้อย่างถูกต้องแม่นยำ
+3. **เพื่อนำแนวปฏิบัติที่ดีในการพัฒนาซอฟต์แวร์ (Software Engineering Best Practices) มาประยุกต์ใช้:** ครอบคลุมการควบคุมเวอร์ชันของโค้ดด้วย Git และ GitHub, การเขียนชุดทดสอบอัตโนมัติ (Automated API Testing) เพื่อตรวจสอบความถูกต้องของระบบ, การจำลองสภาพแวดล้อมการทำงานด้วย Docker Compose และการทำ Continuous Integration (CI) ผ่าน GitHub Actions
 
 ---
 
@@ -30,7 +38,6 @@
 
 - **Automated Testing (`backend/test/api.test.js`):** ครอบคลุม 9 กรณีทดสอบสำคัญ ทั้ง Health Check, BOLA Isolation, Direct Object Access (403), Sweetness & Name Validation (422), Server-side Pricing (201), Business Rule Conflict (409) และ Staff RBAC (200)
 - **GitHub Actions (`.github/workflows/ci.yml`):** ทำงานอัตโนมัติทุกครั้งที่มีการ Push หรือ Pull Request โดยรันทั้ง `npm test` ฝั่ง Backend และ `npm run build` ฝั่ง Frontend เพื่อเป็น Quality Gate ก่อนนำขึ้นใช้งานจริง
-
 
 ## 5. ข้อจำกัดของระบบปัจจุบัน (Current Limitations & Trade-offs)
 
