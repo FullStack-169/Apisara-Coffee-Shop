@@ -23,7 +23,10 @@ import {
   RotateCcw,
   Printer,
   UserCheck,
-  Trash2
+  Trash2,
+  Zap,
+  CalendarClock,
+  AlertCircle
 } from 'lucide-react';
 import { coffeeApi } from './api.js';
 
@@ -2489,38 +2492,69 @@ export default function App() {
 
                   {/* Checkout Form Section */}
                   <div className="space-y-4 pt-2 border-t border-coffee-100">
+                 
                     {/* Pick-up Time Selection */}
-                    <div className="space-y-2.5">
-                      <label className="text-xs font-bold text-coffee-900 block">
-                        เวลารับเครื่องดื่มที่ร้าน
-                      </label>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-bold text-coffee-900 flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-coffee-600" />
+                          <span>เวลารับเครื่องดื่มที่ร้าน</span>
+                        </label>
+                        <span className="text-[11px] font-medium text-coffee-500">
+                          เปิดรับ 08:30 – 16:30 น.
+                        </span>
+                      </div>
 
-                      {/* แจ้งเตือนชัดเจนเมื่ออยู่นอกเวลา 08:30 - 16:30 */}
+                      {/* ป้ายแจ้งเตือนเมื่ออยู่นอกเวลาเปิดร้าน 08:30 - 16:30 */}
                       {!isWithinOrderWindow && (
-                        <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
-                          ⏰ ขณะนี้ร้านปิดอยู่ ให้สั่งในเวลา 08:30 – 16:30 น.
+                        <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-rose-50/90 border border-rose-200 text-rose-800">
+                          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                          <div className="text-xs leading-relaxed">
+                            <p className="font-bold">ขณะนี้ร้านปิดอยู่</p>
+                            <p className="text-rose-700/90 text-[11px]">
+                              กรุณาสั่งออเดอร์ในช่วงเวลาทำการ 08:30 – 16:30 น.
+                            </p>
+                          </div>
                         </div>
                       )}
 
-                      {/* ตัวเลือก 2 แบบ: รับทันทีที่ทำเสร็จ vs เลือกเวลานัดรับ */}
-                      <div className="grid grid-cols-2 gap-2">
+                      {/* การ์ดตัวเลือก 2 สไตล์คุมธีม Coffee & Matcha */}
+                      <div className="grid grid-cols-2 gap-2.5">
                         <button
                           type="button"
                           disabled={!isWithinOrderWindow}
                           onClick={() => setPickupMode('asap')}
-                          className={`px-3 py-2.5 rounded-xl border text-xs font-bold text-left transition-all disabled:opacity-50 ${
+                          className={`relative p-3 rounded-2xl border text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                             pickupMode === 'asap'
-                              ? 'bg-coffee-900 text-white border-coffee-900'
-                              : 'bg-coffee-50 text-coffee-800 border-coffee-200 hover:bg-coffee-100'
+                              ? 'bg-coffee-900 text-white border-coffee-900 shadow-sm ring-2 ring-coffee-900/15'
+                              : 'bg-coffee-50/80 text-coffee-900 border-coffee-200 hover:bg-coffee-100/70'
                           }`}
                         >
-                          <div>⚡ รับทันทีที่ทำเสร็จ</div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span
+                              className={`w-6 h-6 rounded-lg flex items-center justify-center ${
+                                pickupMode === 'asap'
+                                  ? 'bg-matcha-500/25 text-matcha-300'
+                                  : 'bg-coffee-200/70 text-coffee-700'
+                              }`}
+                            >
+                              <Zap className="w-3.5 h-3.5" />
+                            </span>
+                            {pickupMode === 'asap' && (
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-matcha-600 text-white">
+                                เลือกอยู่
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs font-bold leading-snug">
+                            รับทันทีที่ทำเสร็จ
+                          </div>
                           <div
-                            className={`text-[10px] font-normal mt-0.5 ${
+                            className={`text-[11px] font-mono mt-0.5 ${
                               pickupMode === 'asap' ? 'text-coffee-200' : 'text-coffee-500'
                             }`}
                           >
-                            เสร็จประมาณ {minPickupStr} น.
+                            ~{minPickupStr} น.
                           </div>
                         </button>
 
@@ -2528,52 +2562,168 @@ export default function App() {
                           type="button"
                           disabled={!isWithinOrderWindow}
                           onClick={() => setPickupMode('scheduled')}
-                          className={`px-3 py-2.5 rounded-xl border text-xs font-bold text-left transition-all disabled:opacity-50 ${
+                          className={`relative p-3 rounded-2xl border text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                             pickupMode === 'scheduled'
-                              ? 'bg-coffee-900 text-white border-coffee-900'
-                              : 'bg-coffee-50 text-coffee-800 border-coffee-200 hover:bg-coffee-100'
+                              ? 'bg-coffee-900 text-white border-coffee-900 shadow-sm ring-2 ring-coffee-900/15'
+                              : 'bg-coffee-50/80 text-coffee-900 border-coffee-200 hover:bg-coffee-100/70'
                           }`}
                         >
-                          <div>🕒 เลือกเวลานัดรับ</div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span
+                              className={`w-6 h-6 rounded-lg flex items-center justify-center ${
+                                pickupMode === 'scheduled'
+                                  ? 'bg-amber-400/20 text-amber-300'
+                                  : 'bg-coffee-200/70 text-coffee-700'
+                              }`}
+                            >
+                              <CalendarClock className="w-3.5 h-3.5" />
+                            </span>
+                            {pickupMode === 'scheduled' && (
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-matcha-600 text-white">
+                                เลือกอยู่
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs font-bold leading-snug">
+                            เลือกเวลานัดรับ
+                          </div>
                           <div
-                            className={`text-[10px] font-normal mt-0.5 ${
+                            className={`text-[11px] mt-0.5 ${
                               pickupMode === 'scheduled' ? 'text-coffee-200' : 'text-coffee-500'
                             }`}
                           >
-                            ระบุเวลาเองได้
+                            {pickupMode === 'scheduled'
+                              ? `นัดรับ ${activePickupTime} น.`
+                              : 'ระบุเวลาเองได้'}
                           </div>
                         </button>
                       </div>
 
-                      {/* โชว์ช่องเลือกเวลาเฉพาะเมื่อกดเลือก "เลือกเวลานัดรับ" */}
-                      {pickupMode === 'scheduled' && (
-                        <div className="p-3 rounded-xl bg-coffee-50 border border-coffee-200 space-y-1.5">
-                          <div className="flex items-center justify-between">
-                            <label
-                              htmlFor="pickup-time-select"
-                              className="text-[11px] font-bold text-coffee-900"
-                            >
-                              เลือกเวลานัดรับ (เลื่อนเลือกนาทีได้)
-                            </label>
-                            <span className="text-[11px] font-medium text-coffee-600">
-                              เลือกได้ {minPickupStr} – {maxPickupStr} น.
-                            </span>
+                      {/* Custom Time Picker คุมธีมครีม-น้ำตาล-มัทฉะ (แสดงเฉพาะเมื่อเลือกนัดรับ) */}
+                      {pickupMode === 'scheduled' && (() => {
+                        const [selH, selM] = activePickupTime.split(':').map(Number);
+                        const minH = Math.floor(minPickupMins / 60);
+                        const maxH = Math.floor(maxPickupMins / 60);
+                        const hoursList = [];
+                        for (let h = minH; h <= maxH; h++) hoursList.push(h);
+
+                        const minutesList = [];
+                        for (let m = 0; m < 60; m++) {
+                          const total = selH * 60 + m;
+                          if (total >= minPickupMins && total <= maxPickupMins) {
+                            minutesList.push(m);
+                          }
+                        }
+
+                        const handleHourChange = (newH) => {
+                          let targetMins = newH * 60 + selM;
+                          if (targetMins < minPickupMins) targetMins = minPickupMins;
+                          if (targetMins > maxPickupMins) targetMins = maxPickupMins;
+                          setPickupTime(formatHHMM(targetMins));
+                        };
+
+                        const handleMinuteChange = (newM) => {
+                          setPickupTime(formatHHMM(selH * 60 + newM));
+                        };
+
+                        const quickPresets = [
+                          { label: 'เร็วสุด', mins: minPickupMins },
+                          { label: '+15 นาที', mins: minPickupMins + 15 },
+                          { label: '+30 นาที', mins: minPickupMins + 30 },
+                          { label: '+1 ชม.', mins: minPickupMins + 60 }
+                        ].filter((p) => p.mins <= maxPickupMins);
+
+                        return (
+                          <div className="p-3.5 rounded-2xl bg-coffee-50 border border-coffee-200 space-y-3 animate-fade-in">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[11px] font-bold text-coffee-900">
+                                กำหนดเวลานัดรับ
+                              </span>
+                              <span className="text-[11px] font-mono text-coffee-600 bg-coffee-100 px-2 py-0.5 rounded-full">
+                                ช่วง {minPickupStr} – {maxPickupStr} น.
+                              </span>
+                            </div>
+
+                            {/* ปุ่มกดเลือกเวลาด่วน */}
+                            {quickPresets.length > 1 && (
+                              <div className="flex flex-wrap gap-1.5">
+                                {quickPresets.map((preset) => {
+                                  const presetStr = formatHHMM(preset.mins);
+                                  const isSelected = activePickupTime === presetStr;
+                                  return (
+                                    <button
+                                      key={preset.label}
+                                      type="button"
+                                      disabled={!isWithinOrderWindow}
+                                      onClick={() => setPickupTime(presetStr)}
+                                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all ${
+                                        isSelected
+                                          ? 'bg-matcha-600 text-white shadow-2xs'
+                                          : 'bg-white text-coffee-700 border border-coffee-200 hover:border-coffee-400'
+                                      }`}
+                                    >
+                                      {preset.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+
+                            {/* ตัวเลือก ชั่วโมง : นาที แบบคุมธีมร้าน */}
+                            <div className="flex items-center gap-2 bg-white p-2 rounded-xl border border-coffee-200 shadow-2xs">
+                              <div className="flex-1">
+                                <label
+                                  htmlFor="pickup-hour-select"
+                                  className="block text-[10px] font-medium text-coffee-400 px-1.5"
+                                >
+                                  ชั่วโมง
+                                </label>
+                                <select
+                                  id="pickup-hour-select"
+                                  value={selH}
+                                  onChange={(e) => handleHourChange(Number(e.target.value))}
+                                  disabled={!isWithinOrderWindow}
+                                  className="w-full px-1.5 py-1 bg-transparent font-mono text-sm font-bold text-coffee-900 focus:outline-none cursor-pointer"
+                                >
+                                  {hoursList.map((h) => (
+                                    <option key={h} value={h}>
+                                      {String(h).padStart(2, '0')} นาฬิกา
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <span className="font-mono font-bold text-coffee-300 text-base">:</span>
+
+                              <div className="flex-1">
+                                <label
+                                  htmlFor="pickup-minute-select"
+                                  className="block text-[10px] font-medium text-coffee-400 px-1.5"
+                                >
+                                  นาที
+                                </label>
+                                <select
+                                  id="pickup-minute-select"
+                                  value={selM}
+                                  onChange={(e) => handleMinuteChange(Number(e.target.value))}
+                                  disabled={!isWithinOrderWindow}
+                                  className="w-full px-1.5 py-1 bg-transparent font-mono text-sm font-bold text-coffee-900 focus:outline-none cursor-pointer"
+                                >
+                                  {minutesList.map((m) => (
+                                    <option key={m} value={m}>
+                                      {String(m).padStart(2, '0')} นาที
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            </div>
                           </div>
-                          <input
-                            id="pickup-time-select"
-                            type="time"
-                            min={minPickupStr}
-                            max={maxPickupStr}
-                            step="60"
-                            value={activePickupTime}
-                            onChange={(e) => setPickupTime(e.target.value)}
-                            disabled={!isWithinOrderWindow}
-                            className="w-full px-3 py-2 bg-white border border-coffee-200 rounded-lg text-xs font-semibold text-coffee-900 focus:outline-none disabled:opacity-50"
-                            required
-                          />
-                        </div>
-                      )}
+                        );
+                      })()}
                     </div>
+
+                    {/* Customer Nickname (Required & Validated) */}
+                    
 
                     {/* Customer Nickname (Required & Validated) */}
                     <div>
