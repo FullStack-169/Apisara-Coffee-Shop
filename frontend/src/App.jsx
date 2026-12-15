@@ -2290,10 +2290,10 @@ export default function App() {
                     </div>
                     <div className="grid grid-cols-4 gap-2">
                       {[
-                        { val: 'หวาน 0% (ไม่หวาน)', label: '0%' },
-                        { val: 'หวาน 25% (หวานน้อยมาก)', label: '25%' },
+                        { val: 'หวาน 100% (ปกติ)', label: '100%' },
                         { val: 'หวาน 50% (หวานกำลังดี)', label: '50%' },
-                        { val: 'หวาน 100% (ปกติ)', label: '100%' }
+                        { val: 'หวาน 25% (หวานน้อยมาก)', label: '25%' },
+                        { val: 'หวาน 0% (ไม่หวาน)', label: '0%' }
                       ].map((sw) => (
                         <button
                           key={sw.val}
